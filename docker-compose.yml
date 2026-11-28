@@ -1,0 +1,15 @@
+services:
+  web:
+    build: ./app
+    image: aaaaaadi/task-manager:latest
+    ports:
+      - "5000:5000"
+    environment:
+      SECRET_KEY: change-me
+      APP_VERSION: compose
+    volumes:
+      - taskdata:/data
+    restart: unless-stopped
+volumes:
+  taskdata:
+  
