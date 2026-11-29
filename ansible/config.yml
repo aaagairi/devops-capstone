@@ -1,0 +1,29 @@
+---
+- name: Configure app settings on the host
+  hosts: local
+  become: true
+  vars:
+    app_env: demo
+    app_version: blue
+    config_dir: /etc/task-manager
+  tasks:
+    - name: Create config folder
+      ansible.builtin.file:
+        path: "{{ config_dir }}"
+        state: directory
+        mode: "0755"
+
+    - name: Write app environment file
+      ansible.builtin.copy:
+        dest: "{{ config_dir }}/app.env"
+        mode: "0644"
+        content: |
+          APP_ENV={{ app_env }}
+          APP_VERSION={{ app_version }}
+          DATABASE_URL=sqlite:////data/tasks.db
+
+    - name: Create a data folder for local runs
+      ansible.builtin.file:
+        path: /var/lib/task-manager
+        state: directory
+        mode: "0777"
