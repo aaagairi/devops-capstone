@@ -1,0 +1,28 @@
+---
+- name: Install Docker
+  hosts: local
+  become: true
+  vars:
+    docker_user: "{{ lookup('env', 'SUDO_USER') | default('ubuntu', true) }}"
+  tasks:
+    - name: Update apt cache
+      ansible.builtin.apt:
+        update_cache: true
+        cache_valid_time: 3600
+
+    - name: Install Docker
+      ansible.builtin.apt:
+        name: docker.io
+        state: present
+
+    - name: Start and enable Docker
+      ansible.builtin.service:
+        name: docker
+        state: started
+        enabled: true
+
+    - name: Let the user run Docker without sudo
+      ansible.builtin.user:
+        name: "{{ docker_user }}"
+        groups: docker
+        append: true
